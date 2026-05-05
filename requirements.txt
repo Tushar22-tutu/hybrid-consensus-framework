@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+# HCF (Hybrid Consensus Framework) — Dependencies
+# Install with: pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────
+
+# Core deep learning
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.35.0       # BERT, ViT, mT5 from HuggingFace
+timm>=0.9.0                # Vision Transformer (ViT) pretrained models
+
+# Data & numerical
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0        # Metrics, label encoding, train/val splits
+Pillow>=10.0.0             # Image loading
+
+# NLP / tokenization
+sentencepiece>=0.1.99      # Required for mT5 tokenizer
+
+# Training utilities
+tqdm>=4.65.0               # Progress bars
+tensorboard>=2.14.0        # Training visualization (optional but useful)
+
+# Evaluation & visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Config management
+PyYAML>=6.0.1

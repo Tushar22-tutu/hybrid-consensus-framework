@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────
+# configs/config.yaml
+# Central configuration for the HCF system.
+# Every hyperparameter lives here — no magic numbers in code.
+# ─────────────────────────────────────────────────────────────
+
+# ── Dataset ───────────────────────────────────────────────────
+data:
+  dataset_root: "data/PlantVillage"    # path to your image folder
+  image_size: 224                      # ViT and ALBEF standard
+  num_classes: 16                      # PlantVillage has 38 disease classes
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  num_workers: 0                      # DataLoader workers (reduce if CPU-only)
+  dummy_mode: false                    # Set false to use real PlantVillage data
+
+# ── Model ─────────────────────────────────────────────────────
+model:
+  # Vision encoder
+  vision_encoder: "vit_base_patch16_224"   # timm model name
+  vision_embed_dim: 768
+
+  # Text encoder
+  text_encoder: "bert-base-uncased"        # HuggingFace model name
+  text_embed_dim: 768
+  max_text_len: 64
+
+  # Multimodal fusion
+  fusion_embed_dim: 512
+  num_fusion_layers: 2                     # cross-attention layers
+
+  # CoCoOp Meta-Net
+  num_prompt_tokens: 8                     # K soft tokens prepended to text
+  prompt_ctx_dim: 512                      # hidden dim of Meta-Net
+
+  # SCC layer
+  scc_num_paths: 5                         # K reasoning paths for consensus
+  scc_noise_std: 0.02                      # std of Gaussian noise for stochastic variation
+
+  # Metadata
+  metadata_embed_dim: 64
+  categorical_vocab_sizes:                 # number of unique values per categorical feature
+    crop_variety: 20
+    growth_stage: 6
+
+  # Multilingual output
+  advisory_model: "google/mt5-small"       # or "Helsinki-NLP/opus-mt-en-hi" for lighter
+  advisory_max_len: 128
+  supported_languages: ["en", "hi", "ta", "mr"]
+
+# ── Training Phase 1 (ALBEF backbone) ─────────────────────────
+phase1:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 1.0e-4
+  weight_decay: 0.02
+  warmup_ratio: 0.10                       # 10% of steps for linear warmup
+  momentum_coeff: 0.995                    # for Momentum Distillation (MoD)
+  loss_weights:
+    itc: 1.0
+    itm: 1.0
+    mlm: 1.0
+  grad_clip_norm: 1.0
+  early_stop_patience: 5
+  save_dir: "outputs/phase1"
+
+# ── Training Phase 2 (CoCoOp prompt tuning) ───────────────────
+phase2:
+  epochs: 20
+  batch_size: 32
+  learning_rate: 2.0e-3
+  momentum: 0.9                            # SGD momentum
+  grad_clip_norm: 1.0
+  early_stop_patience: 5
+  save_dir: "outputs/phase2"
+
+# ── Inference ─────────────────────────────────────────────────
+inference:
+  checkpoint_path: "outputs/phase2/best_model.pt"
+  device: "cpu"                            # "cuda" if GPU available
+  language: "en"                           # default advisory language
